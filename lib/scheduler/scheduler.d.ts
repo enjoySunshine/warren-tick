@@ -1,7 +1,7 @@
 import EventQueue from "../eventqueue.js";
 export default class Scheduler<T = any> {
     _queue: EventQueue<T>;
-    _repeat: T[];
+    _repeat: Map<T, number>;
     _current: any;
     /**
      * @class Abstract scheduler

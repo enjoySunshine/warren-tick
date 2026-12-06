@@ -1,5 +1,6 @@
 import Scheduler from "./scheduler.js";
 
+
 /**
  * @class Action-based scheduler
  * @augments ROT.Scheduler
@@ -21,7 +22,8 @@ export default class Action<T = any> extends Scheduler<T> {
 	 * @see ROT.Scheduler#add
 	 */
 	add(item:T, repeat:boolean, time?: number) {
-		this._queue.add(item, time || this._defaultDuration);
+		time = time || this._defaultDuration;
+		this._queue.addPrecise(item, time, time, 1);
 		return super.add(item, repeat);
 	}
 
@@ -39,8 +41,9 @@ export default class Action<T = any> extends Scheduler<T> {
 	 * @see ROT.Scheduler#next
 	 */
 	next() {
-		if (this._current !== null && this._repeat.indexOf(this._current) != -1) {
-			this._queue.add(this._current, this._duration || this._defaultDuration);
+		if (this._current !== null && this._repeat.has(this._current)) {
+			const duration = this._duration || this._defaultDuration;
+			this._queue.addPrecise(this._current, duration, duration, 1);
 			this._duration = this._defaultDuration;
 		}
 		return super.next();

@@ -2,7 +2,7 @@ import EventQueue from "../eventqueue.js";
 
 export default class Scheduler<T = any> {
 	_queue: EventQueue<T>;
-	_repeat: T[];
+	_repeat: Map<T, number>;
 	_current: any;
 
 	/**
@@ -10,7 +10,7 @@ export default class Scheduler<T = any> {
 	 */
 	constructor() {
 		this._queue = new EventQueue<T>();
-		this._repeat = [];
+		this._repeat = new Map<T, number>();
 		this._current = null;
 	}
 
@@ -24,7 +24,14 @@ export default class Scheduler<T = any> {
 	 * @param {bool} repeat
 	 */
 	add(item:T, repeat:boolean) {
-		if (repeat) { this._repeat.push(item); }
+		if (repeat) {
+			const count = this._repeat.get(item);
+			if (count === undefined) {
+				this._repeat.set(item, 1);
+			} else {
+				this._repeat.set(item, count + 1);
+			}
+		}
 		return this;
 	}
 
@@ -42,7 +49,7 @@ export default class Scheduler<T = any> {
 	 */
 	clear() {
 		this._queue.clear();
-		this._repeat = [];
+		this._repeat.clear();
 		this._current = null;
 		return this;
 	}
@@ -55,8 +62,14 @@ export default class Scheduler<T = any> {
 	remove(item: any) {
 		let result = this._queue.remove(item);
 
-		let index = this._repeat.indexOf(item);
-		if (index != -1) { this._repeat.splice(index, 1); }
+		let count = this._repeat.get(item);
+		if (count !== undefined) {
+			if (count > 1) {
+				this._repeat.set(item, count - 1);
+			} else {
+				this._repeat.delete(item);
+			}
+		}
 
 		if (this._current == item) { this._current = null; }
 

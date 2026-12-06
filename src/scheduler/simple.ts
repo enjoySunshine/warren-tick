@@ -10,7 +10,7 @@ export default class Simple<T = any> extends Scheduler<T> {
 	}
 
 	next() {
-		if (this._current !== null && this._repeat.indexOf(this._current) != -1) {
+		if (this._current !== null && this._repeat.has(this._current)) {
 			this._queue.add(this._current, 0);
 		}
 		return super.next();
